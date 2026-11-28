@@ -1,0 +1,46 @@
+# Implementation Plan
+
+- [x] 1. Mind core (`site/src/mind.ts`)
+  - [x] 1.1 `Mind` class with `handles`, `stitched`, `history`, `scripted` counter — _Req 2.10, 3.1_
+  - [x] 1.2 `reply(text, ev)`: memory recall, context build (persona + senses + history + camera), streamed brain call, three-sentence cap — _Req 2.1-2.5, 2.10_
+  - [x] 1.3 `say(line, ev)`: voice streaming, browser-voice fallback, silent when no voice part — _Req 2.6-2.9_
+  - [x] 1.4 `banish()`: stop speech, close eyes, banish all handles — _Req 5.2_
+  - [x] 1.5 `summonParts`: parallel summon with per-part progress and failure capture — _Req 2, 4_
+  - [x] 1.6 `startRecording` / `stop`: 16 kHz mono via `getUserMedia` + `ScriptProcessor` — _Req 1.1-1.3_
+  - [x] 1.7 `failureLine(part, error)`: human-readable per-code reasons and per-part aftermath — _Req 7_ (missing-part copy)
+- [x] 2. Persona and scripted lines
+  - [x] 2.1 `PERSONA` system prompt: newly awake, gentle, 1-3 short sentences, no lists, no emoji, no roleplay — _Req 2.3_
+  - [x] 2.2 `SCRIPTED` four-line cycle for the brainless creature — _Req 3.1-3.2_
+- [x] 3. Sentence streaming (`mind.ts` reply loop)
+  - [x] 3.1 `flush(final)`: split accumulated reply, queue each finished sentence for speech, chained in order — _Req 2.6-2.7_
+  - [x] 3.2 `enough` AbortController: stop after 3 sentences — _Req 2.5_
+  - [x] 3.3 `onToken` called after each token and once with the final `full` — _Req 2.4_
+  - [x] 3.4 `memory.remember(text)` fire-and-forget for non-questions with ≥ 3 words — _Req 2.11_
+- [x] 4. Talk UI (`site/src/components/Talk.tsx`)
+  - [x] 4.1 Mic button: pointer-down/pointer-up + Space/Enter keyboard, disabled while busy — _Req 1.1, 1.7, 8.5_
+  - [x] 4.2 Text input with 300-char cap, placeholder changes with ears presence — _Req 1.7-1.8_
+  - [x] 4.3 `send(said)`: state guard, log append, `mind.reply`, error note for non-ABORTED failures — _Req 1.9-1.10, 5.3-5.4_
+  - [x] 4.4 `micDown`/`micUp`: record, transcribe, silence and error notes — _Req 1.2-1.6_
+  - [x] 4.5 Conversation log: `<ol aria-label="Conversation">`, auto-scroll, "You"/"It" turns — _Req 6_
+  - [x] 4.6 Status line with `aria-live="polite"` for listening/hearing/thinking states and notes — _Req 1.2, 1.4, 8.2_
+  - [x] 4.7 Abort controller: unmount aborts in-progress turn — _Req 5.1_
+- [x] 5. Eyes (`Talk.tsx` + `mind.ts`)
+  - [x] 5.1 "Open its eyes (camera)" button shown only when `eyes` organ stitched — _Req 4.1, 4.6_
+  - [x] 5.2 `openTheEyes`: call `openEyes()`, `opening` state with disabled button — _Req 4.2_
+  - [x] 5.3 Eye viewport: video element attached, 700 ms interval refresh of `sees` label — _Req 4.3_
+  - [x] 5.4 Camera description folded into the brain context in `reply` — _Req 4.5_
+  - [x] 5.5 Error message on `openEyes` failure, back to `closed` — _Req 4.4_
+- [x] 6. Lab orchestration (`site/src/components/Lab.tsx`)
+  - [x] 6.1 `reanimate`: charge sound, `summonParts` in parallel, 1800 ms minimum charge, lightning strike, `new Mind(handles, parts)`, `firstWords`, 700 ms delayed `mind.say` — _Req 7.1-7.2_
+  - [x] 6.2 `unplug`: abort, `mind.banish()`, `stopSpeech()`, reset state — _Req 5.2_
+  - [x] 6.3 Load bars per part during `charging` (progress + failure states) — _Req 2, 4_ (UI feedback)
+  - [x] 6.4 `failureLine` messages shown for failed parts during `alive` — missing-part notes
+  - [x] 6.5 Subtitle: `subtitleOf(line)` shows the last two sentences of the streaming reply — _Req 2.4_
+  - [x] 6.6 First-words set: `living` filter includes only actually-loaded parts (brain failure counts as missing) — _Req 7.3_
+- [x] 7. Organs metadata (`site/src/organs.ts`)
+  - [x] 7.1 `firstWords(parts)`: priority chain over part presence — _Req 7.3_
+  - [x] 7.2 `ORGAN_BY_ID`, tier download sizes (MB) per organ — _Req 4_ (context)
+- [x] 8. Audio output (`site/src/sound.ts`)
+  - [x] 8.1 `playSamples(samples, sampleRate, onSpeaking)` via Web Audio — _Req 2.7_
+  - [x] 8.2 `speakBrowser(text, onSpeaking, onDone)` via `speechSynthesis` — _Req 2.8_
+  - [x] 8.3 `stopSpeech` for cleanup — _Req 5.2_
