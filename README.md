@@ -89,6 +89,9 @@ The `.kiro/` folder is how this project was built.
 
 ## Credits
 
+**Built with Llama.** Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+
+
 - **Models:**
   - Llama 3.2 1B Instruct (Meta, Llama 3.2 Community License).
   - SmolLM2 360M Instruct (Hugging Face, Apache-2.0).
