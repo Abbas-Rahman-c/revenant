@@ -2,7 +2,7 @@
 // API verified in local-ai.md: KokoroTTS.from_pretrained(id, { dtype, device, progress_callback }),
 // tts.generate(text, { voice }) -> { audio: Float32Array, sampling_rate }.
 
-import { fileProgress } from "./progress.js";
+import { fileProgress, inTransformersCache } from "./progress.js";
 import { entryFor } from "./registry.js";
 import { reply, type PartImpl } from "../workers/host.js";
 
@@ -22,7 +22,7 @@ export function createVoiceImpl(opts: { voice?: string } = {}): PartImpl {
         throw new Error("WebGPU is not available");
       }
       const { KokoroTTS } = await import("kokoro-js");
-      const p = fileProgress(ctx.progress);
+      const p = fileProgress(ctx.progress, await inTransformersCache(entry.model));
       tts = (await KokoroTTS.from_pretrained(entry.model, {
         dtype: entry.dtype ?? "fp32",
         device: entry.device ?? "webgpu",

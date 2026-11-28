@@ -25,7 +25,7 @@ export type Sigil = {
 export type BrowserEnv = {
   requestAdapter?: () => Promise<{
     isFallbackAdapter?: boolean;
-    info?: { description?: string };
+    info?: { description?: string; vendor?: string; architecture?: string; isFallbackAdapter?: boolean };
     limits?: { maxBufferSize?: number | bigint };
   } | null>;
   deviceMemory?: number;

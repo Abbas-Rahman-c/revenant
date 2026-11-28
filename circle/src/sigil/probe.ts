@@ -33,7 +33,10 @@ export async function probeDevice(env?: BrowserEnv): Promise<Sigil> {
         const isFallback = (adapter as any).info?.isFallbackAdapter === true || (adapter as any).isFallbackAdapter === true;
         if (!isFallback) {
           webgpu = true;
-          gpuName = (adapter as any).info?.description;
+          // Chrome usually leaves description empty; vendor and architecture are filled (for example "intel gen-12lp").
+          const info = (adapter as any).info ?? {};
+          const name = String(info.description || [info.vendor, info.architecture].filter(Boolean).join(" ")).trim();
+          gpuName = name || undefined;
           const maxBuffer = (adapter as any).limits?.maxBufferSize;
           if (maxBuffer !== undefined && maxBuffer !== null) {
             maxBufferMB = Number(maxBuffer) / (1024 * 1024);

@@ -304,6 +304,10 @@ export function Lab() {
               <p className="subtitle">
                 <span>{subtitleOf(line)}</span>
               </p>
+              {Object.values(loads).length > 0 &&
+                Object.values(loads).every((st) => st?.stage === "ready" && st.fromCache) && (
+                  <p className="seal">Loaded from storage. It works offline now.</p>
+                )}
               {Object.entries(loads)
                 .filter(([, st]) => st?.stage === "failed" && st.error && st.error.code !== "ABORTED")
                 .map(([id, st]) => (

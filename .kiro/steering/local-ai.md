@@ -120,6 +120,22 @@ const { text } = await asr(new Float32Array(16000));
 - Measured 2026-11-21: transcribed the voice part's own audio of "I can hear the rain against the glass." exactly, in 2.4 s for 3 s of audio (WASM q8). Reload from storage: 9.4 s.
 - Gotchas: Whisper returns things like "[BLANK_AUDIO]" for silence; the ears part turns those into an empty string.
 
+### Eyes - VERIFIED in the browser
+
+- Package: @mediapipe/tasks-vision 1.2.3 (Apache-2.0)
+- Model: EfficientDet-Lite0 float16, https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite (7.3 MB, Apache-2.0; served with `Access-Control-Allow-Origin: *`)
+- WebAssembly files: https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm
+- API used (vision.d.ts): `FilesetResolver.forVisionTasks(basePath)`, `ObjectDetector.createFromOptions(fileset, { baseOptions: { modelAssetPath, delegate: "GPU" | "CPU" }, runningMode: "VIDEO", scoreThreshold, maxResults })`, `detector.detectForVideo(video, timestampMs)` returns `{ detections: [{ categories: [{ categoryName, score }] }] }`, `detector.close()`
+- Measured 2026-11-28 (built-in browser pane, Intel Gen12 GPU, cross-origin isolated with COEP credentialless): `openEyes()` with a camera stream replaced by a canvas showing a cat photo loaded in 10.7 s (first visit) and reported `cat` at 0.60, described as "a cat".
+- Snippet:
+```ts
+import { FilesetResolver, ObjectDetector } from "@mediapipe/tasks-vision";
+const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm");
+const detector = await ObjectDetector.createFromOptions(fileset, { baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" }, runningMode: "VIDEO", scoreThreshold: 0.45, maxResults: 5 });
+const { detections } = detector.detectForVideo(video, performance.now());
+```
+- Gotchas: runs on the main thread (it reads the `<video>` element), at most four detections a second. The camera opens only when the person clicks "Open its eyes". Falls back to the CPU delegate if the GPU one fails.
+
 ### Progress events (Transformers.js and Kokoro)
 
 - Verified in `@huggingface/transformers` 4.3.2 `types/utils/core.d.ts`: the `progress_callback` receives `{ status: "initiate" | "download" | "done", file }`, `{ status: "progress", file, loaded, total, progress }`, `{ status: "progress_total", loaded, total }` and `{ status: "ready" }`. Kokoro 1.2.1 passes the same callback to its own Transformers.js 3.8.1.

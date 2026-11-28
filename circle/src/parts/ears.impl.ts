@@ -1,7 +1,7 @@
 // Ears part (runs in a worker): Whisper speech to text through Transformers.js.
 // pipeline("automatic-speech-recognition", model, { device, dtype, progress_callback }); input: 16 kHz mono Float32Array.
 
-import { fileProgress } from "./progress.js";
+import { fileProgress, inTransformersCache } from "./progress.js";
 import { entryFor } from "./registry.js";
 import { reply, type PartImpl } from "../workers/host.js";
 
@@ -15,7 +15,7 @@ export function createEarsImpl(): PartImpl {
       const entry = entryFor("ears", tier);
       if (!entry) throw new Error(`No ears model for the ${tier} tier`);
       const { pipeline } = await import("@huggingface/transformers");
-      const p = fileProgress(ctx.progress);
+      const p = fileProgress(ctx.progress, await inTransformersCache(entry.model));
       asr = (await pipeline("automatic-speech-recognition", entry.model, {
         device: entry.device,
         dtype: entry.dtype,

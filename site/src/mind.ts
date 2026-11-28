@@ -59,14 +59,18 @@ export async function summonParts(
   await Promise.all(
     RUNTIME_PARTS.filter((p) => stitched.has(p)).map(async (part) => {
       onState(part, { stage: "waiting", fraction: 0, fromCache: false });
+      let cached = false;
       try {
         const h = await summon(part, {
           sigil,
           signal,
-          onProgress: (p) => onState(part, { ...p }),
+          onProgress: (p) => {
+            cached = p.fromCache;
+            onState(part, { ...p });
+          },
         });
         (handles as Record<PartId, unknown>)[part] = h;
-        onState(part, { stage: "ready", fraction: 1, fromCache: false, tier: h.tier });
+        onState(part, { stage: "ready", fraction: 1, fromCache: cached, tier: h.tier });
       } catch (e) {
         const error: CircleError = isCircleError(e) ? e : { code: "MODEL_LOAD_FAILED", part, message: String(e) };
         onState(part, { stage: "failed", fraction: 0, fromCache: false, error });

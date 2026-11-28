@@ -53,3 +53,16 @@ describe("probeDevice", () => {
     }));
   });
 });
+
+describe("probeDevice GPU name", () => {
+  it("uses vendor and architecture when the description is empty", async () => {
+    const s = await probeDevice({
+      requestAdapter: async () => ({ info: { description: "", vendor: "intel", architecture: "gen-12lp" }, limits: { maxBufferSize: 2 ** 31 } }),
+    });
+    expect(s.facts.gpuName).toBe("intel gen-12lp");
+  });
+  it("leaves the name undefined when the browser reports nothing", async () => {
+    const s = await probeDevice({ requestAdapter: async () => ({ info: {} }) });
+    expect(s.facts.gpuName).toBeUndefined();
+  });
+});

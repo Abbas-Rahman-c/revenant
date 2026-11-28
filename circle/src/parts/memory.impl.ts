@@ -3,7 +3,7 @@
 
 import { openDB, type IDBPDatabase } from "idb";
 import { cosineSimilarity } from "./cosine.js";
-import { fileProgress } from "./progress.js";
+import { fileProgress, inTransformersCache } from "./progress.js";
 import { entryFor } from "./registry.js";
 import { keywordScore } from "./text.js";
 import { reply, type PartImpl } from "../workers/host.js";
@@ -53,7 +53,7 @@ export function createMemoryImpl(opts: { loader?: EmbedderLoader; dbName?: strin
         ctx.progress({ stage: "ready", fraction: 1, loadedBytes: 0, totalBytes: 0, fromCache: true });
         return;
       }
-      const p = fileProgress(ctx.progress);
+      const p = fileProgress(ctx.progress, await inTransformersCache(entry.model));
       embed = await (opts.loader ?? defaultLoader)(entry.model, p.callback);
       p.warming();
       await embed("warm up");
