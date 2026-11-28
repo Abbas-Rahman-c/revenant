@@ -61,11 +61,14 @@ The runtime has its own test bench, where every button goes through `summon()`:
 npm run playground -w circle
 ```
 
-Tests (unit and property-based, with fast-check):
+Tests: unit and property-based (Vitest and fast-check), the MCP server's tests, and a Playwright smoke test of the whole lab:
 
 ```bash
-npm test -w circle
+npm test
+npm run e2e -w site
 ```
+
+`BASE_URL=https://revenant-sigma-eight.vercel.app npm run e2e -w site` runs the smoke test against the live site.
 
 ## How Kiro was used
 
