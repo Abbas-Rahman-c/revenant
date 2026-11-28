@@ -46,3 +46,6 @@ planning/archive/
 # Playwright output
 test-results/
 playwright-report/
+
+# Rendered video (large; kept on D:\RevenantVideo too)
+planning/video/*.mp4
