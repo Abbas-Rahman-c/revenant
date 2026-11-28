@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Revenant cards</title>
+<style>
+  @font-face { font-family: "Big Shoulders"; font-weight: 900; src: url("../../node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2"); }
+  @font-face { font-family: "Big Shoulders"; font-weight: 700; src: url("../../node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-700-normal.woff2"); }
+  @font-face { font-family: "Newsreader"; font-style: italic; src: url("../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-italic.woff2"); }
+  @font-face { font-family: "Newsreader"; src: url("../../node_modules/@fontsource/newsreader/files/newsreader-latin-400-normal.woff2"); }
+  @font-face { font-family: "Plex Mono"; src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2"); }
+  @font-face { font-family: "Plex Mono"; font-weight: 500; src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2"); }
+
+  :root { --ink: #d9d6cf; --dim: #8d8a84; --arc: #9fc2ff; --hot: #e6f0ff; --copper: #e0995a; --bg: #0b0b0d; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: var(--bg); color: var(--ink); }
+  .card { position: absolute; inset: 0; display: none; place-items: center; text-align: center; }
+  .card.on { display: grid; }
+  /* film grain and vignette on every card */
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%); }
+  canvas#grain { position: fixed; inset: 0; width: 100%; height: 100%; opacity: .08; pointer-events: none; mix-blend-mode: screen; }
+  .flash { position: fixed; inset: 0; background: var(--hot); opacity: 0; pointer-events: none; }
+
+  .quote { font-family: "Newsreader"; font-style: italic; font-size: 52px; line-height: 1.3; max-width: 1100px; }
+  .attr { margin-top: 28px; font-family: "Plex Mono"; font-size: 20px; letter-spacing: .25em; text-transform: uppercase; color: var(--dim); }
+  .big { font-family: "Big Shoulders"; font-weight: 900; font-size: 150px; letter-spacing: .02em; line-height: .95; text-transform: uppercase; }
+  .mid { font-family: "Big Shoulders"; font-weight: 700; font-size: 84px; line-height: 1; }
+  .arc { color: var(--arc); text-shadow: 0 0 24px rgba(159,194,255,.55), 0 0 2px var(--hot); }
+  .sub { margin-top: 22px; font-family: "Newsreader"; font-style: italic; font-size: 40px; color: var(--ink); }
+  .mono { font-family: "Plex Mono"; }
+
+  .fade { opacity: 0; animation: fade 1.6s ease-out forwards; }
+  .d1 { animation-delay: .4s } .d2 { animation-delay: 2.4s } .d3 { animation-delay: 4.2s } .d4 { animation-delay: 6s }
+  @keyframes fade { from { opacity: 0; filter: blur(8px); transform: translateY(8px) } to { opacity: 1; filter: none; transform: none } }
+  .flicker { animation: fade 1.2s ease-out forwards, flicker 3.2s 1.2s infinite; }
+  @keyframes flicker { 0%,100% { opacity: 1 } 3% { opacity: .35 } 6% { opacity: 1 } 47% { opacity: 1 } 49% { opacity: .6 } 51% { opacity: 1 } }
+
+  /* the build montage */
+  .grid { display: grid; grid-template-columns: repeat(2, 640px); gap: 26px; text-align: left; }
+  .panel { border: 1px solid #2c2b31; background: rgba(20,20,24,.85); border-radius: 10px; padding: 22px 26px; opacity: 0;
+    animation: fade 1s ease-out forwards; }
+  .panel h3 { font-family: "Plex Mono"; font-weight: 500; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: var(--copper); margin-bottom: 12px; }
+  .panel pre { font-family: "Plex Mono"; font-size: 19px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; }
+  .ok { color: #8fd694 } .k { color: var(--arc) } .c { color: var(--dim) }
+  .p1 { animation-delay: .3s } .p2 { animation-delay: 3.2s } .p3 { animation-delay: 6.2s } .p4 { animation-delay: 9.2s }
+  .kiro { position: absolute; top: 56px; left: 0; right: 0; font-family: "Big Shoulders"; font-weight: 900; font-size: 54px; letter-spacing: .04em; }
+
+  .end .links { margin-top: 36px; font-family: "Plex Mono"; font-size: 24px; line-height: 1.8; color: var(--ink); }
+  .end .team { margin-top: 30px; font-family: "Plex Mono"; font-size: 17px; letter-spacing: .25em; text-transform: uppercase; color: var(--dim); }
+</style>
+</head>
+<body>
+<canvas id="grain" width="400" height="225"></canvas>
+
+<!-- 1: cold open (n01) -->
+<section class="card" id="open">
+  <div>
+    <p class="quote fade d1">“His yellow skin scarcely covered the work of muscles and arteries beneath.”</p>
+    <p class="attr fade d2">Mary Shelley · Frankenstein · 1818</p>
+  </div>
+</section>
+
+<!-- 2: two hundred years later (n02) -->
+<section class="card" id="later">
+  <div>
+    <p class="mid fade d1">Two hundred years later,</p>
+    <p class="mid arc fade" style="animation-delay:2.2s">we built one in a browser.</p>
+  </div>
+</section>
+
+<!-- 3: the build montage (n12) -->
+<section class="card" id="build">
+  <p class="kiro fade d1">BUILT WITH <span class="arc">KIRO</span></p>
+  <div class="grid" style="margin-top:70px">
+    <div class="panel p1"><h3>Specs · .kiro/specs</h3><pre><span class="k">device-sigil</span>        what this device can run
+<span class="k">voice-memory-models</span> verified, measured models
+<span class="k">circle-runtime</span>      summon(), workers, fallback
+<span class="k">talk-mode</span>           hear, recall, think, speak</pre></div>
+    <div class="panel p2"><h3>Steering · local-ai.md</h3><pre><span class="c">Never guess a model ID, an option
+or an API. Record it here, with its
+source and measured numbers, first.</span>
+<span class="ok">✓</span> 10 model IDs verified</pre></div>
+    <div class="panel p3"><h3>Hooks</h3><pre><span class="ok">✓</span> run the runtime tests on save
+<span class="ok">✓</span> guard local-ai.md from blanks
+  and truncation
+<span class="ok">✓</span> every registry model is verified</pre></div>
+    <div class="panel p4"><h3>MCP · circle-mcp</h3><pre>&gt; check_model_id(<span class="k">"onnx-community/whisper-tiny.en"</span>)
+<span class="ok">{ verified: true }</span>
+<span class="c">42 runtime tests · 5 property tests
+Playwright smoke test · live site</span></pre></div>
+  </div>
+</section>
+
+<!-- 4: end card (n13) -->
+<section class="card end" id="end">
+  <div>
+    <p class="big arc flicker">Revenant</p>
+    <p class="sub fade" style="animation-delay:1.2s">Stitch a mind into your browser.</p>
+    <p class="links fade" style="animation-delay:2.4s">revenant-sigma-eight.vercel.app<br />github.com/Abbas-Rahman-c/revenant</p>
+    <p class="team fade" style="animation-delay:3.4s">Kiroween 2026 · Frankenstein · Abbas Rahman &amp; Sunaina Babar</p>
+  </div>
+</section>
+
+<div class="flash" id="flash"></div>
+<script>
+  const card = new URLSearchParams(location.search).get("card") || "open";
+  document.getElementById(card).classList.add("on");
+  // animated film grain
+  const g = document.getElementById("grain").getContext("2d");
+  const img = g.createImageData(400, 225);
+  (function grain() {
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = Math.random() * 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    requestAnimationFrame(grain);
+  })();
+  // lightning flashes on the cards that call for them
+  const f = document.getElementById("flash");
+  const strike = (t) => setTimeout(() => f.animate([{ opacity: 0 }, { opacity: .85 }, { opacity: .1 }, { opacity: .6 }, { opacity: 0 }], { duration: 650 }), t);
+  if (card === "later") strike(2100);
+  if (card === "end") strike(150);
+</script>
+</body>
+</html>
